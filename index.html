@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Lights of Emberwick</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <div id="app">
+      <!-- The 3D village (intro background and test mode). -->
+      <div id="scene"></div>
+
+      <!-- Intro: a letter from the council, on a scroll. -->
+      <div id="intro" class="hidden">
+        <div class="intro-head">
+          <h1 class="game-title">Lights of Emberwick</h1>
+        </div>
+        <div class="scroll">
+          <div class="rod"></div>
+          <div class="paper">
+            <div class="letter">
+              <p class="salutation">To the Town Electrician,</p>
+              <p>On the night of the long storm, lightning struck the Old Mill Substation and <em>Emberwick</em> went dark.</p>
+              <p>The bakery’s ovens are cold. The inn has turned travellers away. The children won’t cross the square without a lantern.</p>
+              <p>The substation is mended, but every wire between it and the town is gone. You must lay them again, pole by pole, and the council can spare only <strong>1,250 coins</strong>.</p>
+              <div class="signoff">
+                <div class="seal"><i class="ic-bolt"></i></div>
+                <p>Mayor Edmund Ashworth<br><span>Council of Emberwick</span></p>
+              </div>
+              <button id="intro-accept">Accept the commission</button>
+            </div>
+          </div>
+          <div class="rod"></div>
+        </div>
+      </div>
+
+      <div id="test-hud" class="hidden">
+        <div class="topbar">
+          <span class="eyebrow">EMBERWICK · THE OLD TOWN</span>
+          <h1>A Village in the Dark</h1>
+        </div>
+        <div class="status" id="status">POWER OFF</div>
+        <button id="back-to-blueprint" class="secondary">← Back to blueprint</button>
+      </div>
+      <div id="result" class="hidden">
+        <div class="result-card">
+          <button id="result-close" class="close" aria-label="Close and look at the village">×</button>
+          <span class="eyebrow" id="result-eyebrow">TEST REPORT</span>
+          <h2 id="result-title"></h2>
+          <div class="stars" id="result-stars"></div>
+          <ul id="result-lines"></ul>
+          <div class="result-actions">
+            <button id="result-back">Back to blueprint</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- The blueprint workspace. -->
+      <section id="blueprint" class="hidden">
+        <canvas id="bp-canvas"></canvas>
+        <header class="bp-title">
+          <span class="eyebrow">EMBERWICK · THE OLD TOWN</span>
+          <h1>A Village in the Dark</h1>
+          <div class="bp-goal">
+            <b>Goal:</b> connect every building and lamp to the substation:
+            <span class="goal-count"><span id="bp-goal-done">0</span> / <span id="bp-goal-count">11</span></span>
+          </div>
+          <button id="bp-help" class="help">? How to play</button>
+        </header>
+        <div class="bp-cost panel" id="bp-cost">
+          <div class="cost-row">
+            <span class="k">Spent</span>
+            <span class="v"><span id="bp-cost-value">0</span><i class="ic-coin big"></i></span>
+            <span class="k right">Budget <b id="bp-budget"></b> <i class="ic-coin"></i></span>
+          </div>
+          <div class="meter">
+            <div id="bp-meter-fill"></div>
+            <i class="mark" id="bp-mark-3"></i>
+            <i class="mark" id="bp-mark-2"></i>
+            <i class="mark budget" id="bp-mark-budget"></i>
+          </div>
+          <div class="cost-row small">
+            <span id="bp-stars-note"></span>
+            <span id="bp-counts"></span>
+          </div>
+        </div>
+        <nav class="bp-tools panel" id="bp-tools"></nav>
+        <aside class="bp-loads panel">
+          <div class="panel-title">Power needed</div>
+          <table id="bp-load-table"></table>
+          <div class="totals">
+            <span>Total needed <b id="bp-demand"></b></span>
+            <span>Substation gives <b id="bp-supply"></b></span>
+          </div>
+          <div class="titleblock">
+            <div><span>Sheet</span><b>01 / 01</b></div>
+            <div><span>Drawing</span><b>Old Town · power</b></div>
+            <div><span>Scale</span><b>1 : 200</b></div>
+            <div><span>Drawn by</span><b>The Town Electrician</b></div>
+          </div>
+        </aside>
+        <!-- A brass switch plate. The lever swings down when the switch is thrown. -->
+        <button id="bp-switch" class="switch" disabled aria-label="Throw the switch">
+          <span class="plate">
+            <i class="rivet tl"></i><i class="rivet tr"></i><i class="rivet bl"></i><i class="rivet br"></i>
+            <span class="label">Building the village…</span>
+          </span>
+          <span class="lever-box">
+            <span class="slot"></span>
+            <span class="lever"><span class="rod"></span><span class="handle"></span></span>
+            <span class="pivot"></span>
+          </span>
+        </button>
+        <div id="bp-coach" class="hidden">
+          <span class="coach-step"></span>
+          <h3></h3>
+          <p></p>
+          <div class="coach-actions">
+            <button data-coach="skip" class="ghost">Skip</button>
+            <button data-coach="next">Next →</button>
+          </div>
+        </div>
+      </section>
+
+      <div id="loading">
+        <div class="loading-inner">
+          <h1 class="game-title">Lights of Emberwick</h1>
+          <p class="loading-text">Loading</p>
+          <div class="candle" aria-hidden="true">
+            <span class="halo"></span>
+            <span class="flame"></span>
+            <span class="wick"></span>
+            <span class="wax"></span>
+            <span class="holder"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
